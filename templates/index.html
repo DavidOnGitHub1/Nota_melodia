@@ -12,8 +12,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
         .container {
             background: #1e1e1e;
@@ -21,6 +23,7 @@
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
             width: 450px;
+            max-width: 100%;
         }
         h1 { color: #1db954; text-align: center; }
         label { display: block; margin-top: 15px; font-weight: bold; }
@@ -55,6 +58,16 @@
         .btn-pdf { background: #333; border: 1px solid #1db954; }
         .btn-pdf:hover { background: #444; }
         .result { margin-top: 25px; }
+        .error-box {
+            background: #3a1717;
+            border: 1px solid #ff5c5c;
+            color: #ff9e9e;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
         audio { width: 100%; margin-top: 10px; }
     </style>
 </head>
@@ -66,7 +79,6 @@
             <input type="text" id="song_name" name="song_name" value="melodia" required>
 
             <label for="notes">Notas musicales:</label>
-            <!-- Muestra las notas guardadas para que no se borren -->
             <textarea id="notes" name="notes" rows="8" placeholder="Ejemplo:&#10;f4&#10;g4&#10;a4" required>{{ notes if notes else '' }}</textarea>
 
             <button type="submit">Generar Melodía</button>
@@ -74,17 +86,23 @@
 
         <div class="result">
             <h3>Resultado:</h3>
+            {% if error_msg %}
+                <div class="error-box">{{ error_msg }}</div>
+            {% endif %}
+
             {% if audio_file %}
                 <p>Reproduciendo: {{ audio_file }}</p>
                 <audio controls autoplay>
                     <source src="{{ url_for('download_file', filename=audio_file) }}" type="audio/mpeg">
                     Tu navegador no soporta el elemento de audio.
                 </audio>
-                
-                {% if pdf_file %}
-                    <a href="{{ url_for('download_file', filename=pdf_file) }}" class="btn-pdf" target="_blank">📄 Descargar Partitura PDF</a>
-                {% endif %}
-            {% else %}
+            {% endif %}
+
+            {% if pdf_file %}
+                <a href="{{ url_for('download_file', filename=pdf_file) }}" class="btn-pdf" target="_blank">📄 Descargar Partitura PDF</a>
+            {% endif %}
+
+            {% if not error_msg and not audio_file and not pdf_file %}
                 <p style="color: #888;">Escribe tus notas y genera tu música.</p>
             {% endif %}
         </div>

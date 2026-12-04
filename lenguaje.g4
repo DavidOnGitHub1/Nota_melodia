@@ -9,11 +9,25 @@ main
     ;
 
 instruccion
-    : ID INT
-    | '(:)' NOTA=INT
+    : INSTRUMENTO (TEXTO | INT)
+    | TEMPO INT
+    | CANAL INT
+    | CLAVE TEXTO
+    | SILENCIO
+    | ID INT
+    | '(:' NOTA
     ;
 
-ID : [a-zA-Z]+ ;
-INT : [0-9]+ ;
-WS : [ \t\r\n]+ -> skip ;
-COMMENT : '//' ~[\r\n]* -> skip ;
+INSTRUMENTO : 'instrumento' ;
+TEMPO       : 'tempo' ;
+CANAL       : 'canal' ;
+CLAVE       : 'clave' ;
+SILENCIO    : 'silencio' ;
+
+NOTA        : [A-Ga-g] [b#]? [0-8]? ;
+ID          : [a-zA-Z_][a-zA-Z0-9_]* ;
+INT         : [0-9]+ ;
+TEXTO       : '"' (~["\r\n])* '"' ;
+
+WS          : [ \t\r\n]+ -> skip ;
+COMMENT     : '//' ~[\r\n]* -> skip ;
