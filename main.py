@@ -369,20 +369,29 @@ def ejecutar_proyecto():
     if res_lily.returncode != 0:
         raise ErrorBazilio(f"Error en LilyPond: {res_lily.stderr}")
 
+    if mido is None:
+        raise ErrorBazilio("Error: la librería 'mido' no está instalada para generar el MIDI")
+
     construir_midi(interprete, midi_file)
 
-    if os.path.exists(midi_file):
-        res_timidity = subprocess.run(["timidity", midi_file, "-Ow", "-o", wav_file], capture_output=True, text=True)
-        if res_timidity.returncode != 0:
-            raise ErrorBazilio(f"Error en TiMidity: {res_timidity.stderr}")
+    if not os.path.exists(midi_file):
+        raise ErrorBazilio(f"Error: no se generó el archivo MIDI {midi_file}")
 
-        res_ffmpeg = subprocess.run(
-            ["ffmpeg", "-y", "-i", wav_file, "-codec:a", "libmp3lame", "-b:a", "128k", mp3_file],
-            capture_output=True,
-            text=True,
-        )
-        if res_ffmpeg.returncode != 0:
-            raise ErrorBazilio(f"Error en FFmpeg: {res_ffmpeg.stderr}")
+    res_timidity = subprocess.run(
+        ["timidity", midi_file, "-Ow", "-o", wav_file],
+        capture_output=True,
+        text=True,
+    )
+    if res_timidity.returncode != 0:
+        raise ErrorBazilio(f"Error en TiMidity: {res_timidity.stderr or res_timidity.stdout}")
+
+    res_ffmpeg = subprocess.run(
+        ["ffmpeg", "-y", "-i", wav_file, "-codec:a", "libmp3lame", "-b:a", "128k", mp3_file],
+        capture_output=True,
+        text=True,
+    )
+    if res_ffmpeg.returncode != 0:
+        raise ErrorBazilio(f"Error en FFmpeg: {res_ffmpeg.stderr or res_ffmpeg.stdout}")
 
     for ext in (".ly", ".mid", ".midi", ".wav", ".mp3", ".pdf"):
         archivo_local = f"{nombre_cancion}{ext}"

@@ -9,6 +9,14 @@ RUN apt-get update && apt-get install -y \
     ffmpeg \
     curl \
     git \
+    && if [ -f /etc/timidity/freepats.cfg ]; then \
+        mkdir -p /etc/timidity && \
+        echo "source /etc/timidity/freepats.cfg" > /etc/timidity/timidity.cfg; \
+    elif [ -d /usr/share/midi/freepats ]; then \
+        mkdir -p /etc/timidity && \
+        echo "dir /usr/share/midi/freepats" > /etc/timidity/timidity.cfg && \
+        echo "source /etc/timidity/freepats.cfg" >> /etc/timidity/timidity.cfg; \
+    fi \
     && rm -rf /var/lib/apt/lists/*
 
 # Descargar ANTLR completo en el contenedor
